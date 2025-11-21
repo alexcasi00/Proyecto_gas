@@ -1,0 +1,743 @@
+<ion-content [fullscreen]="true">
+
+  <ion-header [translucent]="true">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+
+      <ion-title>Dashboard</ion-title>
+
+      <ion-buttons slot="end">
+        <ion-button (click)="logout()">
+          <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+        </ion-button>
+
+        <ion-avatar class="ion-margin-start ion-margin-end profile-avatar">
+          {{ userInitials }}
+        </ion-avatar>
+
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-item class="search-bar" lines="none">
+    <ion-input [(ngModel)]="telefono" type="tel" placeholder="Ingresa el teléfono" required
+      (keyup.enter)="getClienteByPhone(telefono)"></ion-input>
+    <ion-button slot="end" class="clientes-btn" (click)="getClienteByPhone(telefono)">
+      Buscar
+    </ion-button>
+  </ion-item>
+
+  <div class="ion-padding">
+
+    <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)"> <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    <div class="kanban-board-container">
+      <div class="kanban-board">
+
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <h3>Registrado </h3>
+            <span>({{ counts.Registrado }})</span>
+          </div>
+          <div class="kanban-column-content">
+            <ng-container *ngFor="let cliente of clientes">
+              <ng-container>
+                <ion-card *ngIf="cliente.estado_servicio.tipo=='Registrado'" class="service-card">
+                  <ion-card-header class="service-card-header">
+                    <div class="client-info">
+                      <div class="ion-margin-bottom">
+                        <ion-badge [color]="getStatusColor(cliente.estado_servicio.tipo)">
+                          {{ cliente.estado_servicio.tipo }}
+                        </ion-badge>
+                      </div>
+
+                      <ion-card-title>{{cliente.cliente.nombres}} {{cliente.cliente.apellidos}}</ion-card-title>
+                      <ion-card-subtitle>{{cliente.cliente.telefono}}</ion-card-subtitle>
+                    </div>
+                  </ion-card-header>
+
+                  <ion-card-content>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="pricetag-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>{{cliente.tipo_servicio?.nombre || 'Sin Tipo'}}</ion-label> </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label class="ion-text-wrap">
+                        {{cliente.domicilio.calle}} {{cliente.domicilio.numero}}, {{cliente.domicilio.colonia}}
+                      </ion-label>
+                    </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="calendar-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>Reg: {{cliente.fecha_registrado | date:'short'}}</ion-label>
+                    </ion-item>
+                  </ion-card-content>
+
+                  <div class="card-actions">
+                    <ion-button fill="clear" size="small" color="medium" class="action-btn delete"
+                      (click)="confirmarCancelacion(cliente)" title="Eliminar pedido">
+                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+
+                    <ion-button fill="solid" size="small" color="primary" class="action-btn assign"
+                      (click)="openRouteModal(cliente)">
+                      Asignar
+                      <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </ion-card>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <h3>Programado </h3>
+            <span>({{ counts.Programado }})</span>
+          </div>
+          <div class="kanban-column-content">
+            <ng-container *ngFor="let cliente of clientes">
+              <ng-container>
+                <ion-card *ngIf="cliente.estado_servicio.tipo=='Programado'" class="service-card">
+                  <ion-card-header class="service-card-header">
+                    <div class="client-info">
+                      <div class="ion-margin-bottom">
+                        <ion-badge [color]="getStatusColor(cliente.estado_servicio.tipo)">
+                          {{ cliente.estado_servicio.tipo }}
+                        </ion-badge>
+                      </div>
+
+                      <ion-card-title>{{cliente.cliente.nombres}} {{cliente.cliente.apellidos}}</ion-card-title>
+                      <ion-card-subtitle>{{cliente.cliente.telefono}}</ion-card-subtitle>
+                    </div>
+                  </ion-card-header>
+
+                  <ion-card-content>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="pricetag-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>{{cliente.tipo_servicio?.nombre || 'Sin Tipo'}}</ion-label> </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label class="ion-text-wrap">
+                        {{cliente.domicilio.calle}} {{cliente.domicilio.numero}}, {{cliente.domicilio.colonia}}
+                      </ion-label>
+                    </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="calendar-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>Prog: {{cliente.fecha_programado | date:'short'}}</ion-label>
+                    </ion-item>
+                  </ion-card-content>
+
+                  <div class="ion-text-end ion-padding-bottom ion-padding-end">
+                    <ion-button fill="clear" color="danger" (click)="confirmarCancelacion(cliente)">
+                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </ion-card>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <h3>Asignado </h3>
+            <span>({{ counts.Asignado }})</span>
+          </div>
+          <div class="kanban-column-content">
+            <ng-container *ngFor="let cliente of clientes">
+              <ng-container>
+                <ion-card *ngIf="cliente.estado_servicio.tipo=='Asignado'" class="service-card">
+                  <ion-card-header class="service-card-header">
+                    <div class="client-info">
+                      <div class="ion-margin-bottom">
+                        <ion-badge [color]="getStatusColor(cliente.estado_servicio.tipo)">
+                          {{ cliente.estado_servicio.tipo }}
+                        </ion-badge>
+                      </div>
+
+                      <ion-card-title>{{cliente.cliente.nombres}} {{cliente.cliente.apellidos}}</ion-card-title>
+                      <ion-card-subtitle>{{cliente.cliente.telefono}}</ion-card-subtitle>
+                    </div>
+                  </ion-card-header>
+                  <ion-card-content>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="pricetag-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>{{cliente.tipo_servicio?.nombre || 'Sin Tipo'}}</ion-label> </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label class="ion-text-wrap">
+                        {{cliente.domicilio.calle}} {{cliente.domicilio.numero}}, {{cliente.domicilio.colonia}}
+                      </ion-label>
+                    </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="calendar-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>Asig: {{cliente.fecha_programado | date:'short'}}</ion-label>
+                    </ion-item>
+                  </ion-card-content>
+
+                  <div class="ion-text-end ion-padding-bottom ion-padding-end">
+                    <ion-button fill="clear" color="danger" (click)="confirmarCancelacion(cliente)">
+                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </ion-card>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <h3>Surtido </h3>
+            <span>({{ counts.Surtido }})</span>
+          </div>
+          <div class="kanban-column-content">
+            <ng-container *ngFor="let cliente of clientes">
+              <ng-container>
+                <ion-card *ngIf="cliente.estado_servicio.tipo=='Surtido'" class="service-card">
+                  <ion-card-header class="service-card-header">
+                    <div class="client-info">
+                      <div class="ion-margin-bottom">
+                        <ion-badge [color]="getStatusColor(cliente.estado_servicio.tipo)">
+                          {{ cliente.estado_servicio.tipo }}
+                        </ion-badge>
+                      </div>
+
+                      <ion-card-title>{{cliente.cliente.nombres}} {{cliente.cliente.apellidos}}</ion-card-title>
+                      <ion-card-subtitle>{{cliente.cliente.telefono}}</ion-card-subtitle>
+                    </div>
+                  </ion-card-header>
+
+                  <ion-card-content>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="pricetag-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>{{cliente.tipo_servicio?.nombre || 'Sin Tipo'}}</ion-label> </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label class="ion-text-wrap">
+                        {{cliente.domicilio.calle}} {{cliente.domicilio.numero}}, {{cliente.domicilio.colonia}}
+                      </ion-label>
+                    </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="calendar-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>Surtido: {{cliente.fecha_surtido | date:'short'}}</ion-label>
+                    </ion-item>
+
+                    <div *ngIf="cliente.monto || cliente.observacion"
+                      style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccc;">
+                      <ion-item lines="none" class="service-detail-item" *ngIf="cliente.monto">
+                        <ion-icon name="cash-outline" slot="start" color="success"></ion-icon>
+                        <ion-label>
+                          Monto: <strong style="color: var(--ion-color-success);">${{ cliente.monto | number:'1.2-2'
+                            }}</strong>
+                        </ion-label>
+                      </ion-item>
+                      <ion-item lines="none" class="service-detail-item" *ngIf="cliente.observacion">
+                        <ion-icon name="chatbox-ellipses-outline" slot="start" color="medium"></ion-icon>
+                        <ion-label class="ion-text-wrap" style="font-size: 0.85rem; color: #666;">
+                          "{{ cliente.observacion }}"
+                        </ion-label>
+                      </ion-item>
+                    </div>
+
+                  </ion-card-content>
+                </ion-card>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="kanban-column">
+          <div class="kanban-column-header">
+            <h3>Cancelado </h3>
+            <span>({{ counts.Cancelado }})</span>
+          </div>
+          <div class="kanban-column-content">
+            <ng-container *ngFor="let cliente of clientes">
+              <ng-container>
+                <ion-card *ngIf="cliente.estado_servicio.tipo=='Cancelado'" class="service-card">
+                  <ion-card-header class="service-card-header">
+                    <div class="client-info">
+                      <div class="ion-margin-bottom">
+                        <ion-badge [color]="getStatusColor(cliente.estado_servicio.tipo)">
+                          {{ cliente.estado_servicio.tipo }}
+                        </ion-badge>
+                      </div>
+
+                      <ion-card-title>{{cliente.cliente.nombres}} {{cliente.cliente.apellidos}}</ion-card-title>
+                      <ion-card-subtitle>{{cliente.cliente.telefono}}</ion-card-subtitle>
+                    </div>
+                  </ion-card-header>
+                  <ion-card-content>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="pricetag-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label>{{cliente.tipo_servicio?.nombre || 'Sin Tipo'}}</ion-label> </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label class="ion-text-wrap">
+                        {{cliente.domicilio.calle}} {{cliente.domicilio.numero}}, {{cliente.domicilio.colonia}}
+                      </ion-label>
+                    </ion-item>
+                    <ion-item lines="none" class="service-detail-item">
+                      <ion-icon name="calendar-outline" slot="start" color="medium"></ion-icon>
+                      <ion-label color="danger">Canc: {{cliente.fecha_cancelado | date:'short'}}</ion-label>
+                    </ion-item>
+                  </ion-card-content>
+                </ion-card>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMoreData($event)">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Cargando más..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+
+  <ion-modal [isOpen]="isAddClienteModalOpen" (didDismiss)="closeAddClienteModal()" mode="ios" cssClass="form-modal">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button color="danger" (click)="closeAddClienteModal()">Cancelar</ion-button>
+          </ion-buttons>
+          <ion-title>Nuevo Servicio</ion-title>
+          <ion-buttons slot="end">
+            <ion-button [strong]="true" (click)="addServicioNuevo()">Guardar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-list>
+                <ion-list-header><ion-label>Datos del Cliente</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="person-circle-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Nombres" labelPlacement="stacked" [(ngModel)]="clienteData.nombres"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="person-circle-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Apellidos" labelPlacement="stacked" [(ngModel)]="clienteData.apellidos"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="call-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Teléfono *" labelPlacement="stacked" type="tel" [(ngModel)]="clienteData.telefono"
+                    disabled="true"></ion-input>
+                </ion-item>
+                <ion-list-header><ion-label>Domicilio</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="location-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Calle" labelPlacement="stacked" [(ngModel)]="domicilioData.calle"
+                    (keyup.enter)="addServicioNuevo()"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="home-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Número" labelPlacement="stacked" [(ngModel)]="domicilioData.numero"
+                    (keyup.enter)="addServicioNuevo()"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="map-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Colonia" labelPlacement="stacked" [(ngModel)]="domicilioData.colonia"
+                    (keyup.enter)="addServicioNuevo()"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="navigate-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Código Postal *" labelPlacement="stacked" type="text" required
+                    [(ngModel)]="domicilioData.cp" (keyup.enter)="addServicioNuevo()"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="reader-outline" slot="start" color="primary"></ion-icon>
+                  <ion-textarea label="Referencia" labelPlacement="stacked"
+                    [(ngModel)]="domicilioData.referencia"></ion-textarea>
+                </ion-item>
+              </ion-list>
+            </ion-col>
+
+            <ion-col size="12" size-md="6">
+              <ion-list>
+                <ion-list-header><ion-label>Detalles del Servicio</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="flag-outline" slot="start" color="primary"></ion-icon>
+                  <ion-select label="Estado servicio" labelPlacement="stacked"
+                    [(ngModel)]="servicioData.estado_servicio" disabled="true">
+                    <ion-select-option *ngFor="let estado of estadoServicio"
+                      [value]="estado.documentId">{{estado.tipo}}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="pricetag-outline" slot="start" color="primary"></ion-icon>
+                  <ion-select label="Tipo de Servicio" labelPlacement="stacked" [(ngModel)]="servicioData.tipo_servicio"
+                    (keydown.enter)="$event.preventDefault(); addServicioNuevo()">
+                    <ion-select-option *ngFor="let servicio of tipoServicios"
+                      [value]="servicio.documentId">{{servicio.nombre}}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+                  <ion-label position="stacked">Fecha Registrada</ion-label>
+                  <ion-datetime-button datetime="fecha_registro_cliente"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime id="fecha_registro_cliente" presentation="date-time"
+                        [(ngModel)]="servicioData.fecha_registrado" disabled="true"></ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </ion-item>
+              </ion-list>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+
+  <ion-modal [isOpen]="isAddServicioModalOpen" (didDismiss)="closeAddServicioModal()" mode="ios" cssClass="form-modal">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button color="danger" (click)="closeAddServicioModal()">Cancelar</ion-button>
+          </ion-buttons>
+          <ion-title>Nuevo Servicio</ion-title>
+          <ion-buttons slot="end">
+            <ion-button [strong]="true" (click)="addServicioExistente()">Guardar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-grid>
+
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-list>
+                <ion-list-header><ion-label>Datos del Cliente</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="person-circle-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Nombre completo" labelPlacement="stacked" [(ngModel)]="clienteData.nombres"
+                    disabled="true"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="call-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Teléfono *" labelPlacement="stacked" type="tel" [(ngModel)]="clienteData.telefono"
+                    disabled="true"></ion-input>
+                </ion-item>
+
+                <ion-list-header><ion-label>Domicilios</ion-label></ion-list-header>
+
+                <ng-container *ngIf="!showNewDomicilioForm">
+                  <ion-item>
+                    <ion-icon name="flag-outline" slot="start" color="primary"></ion-icon>
+                    <ion-select label="Seleccionar domicilio" labelPlacement="stacked"
+                      [(ngModel)]="servicioData.domicilio" name="domicilio" placeholder="Toca para elegir"
+                      (keydown.enter)="$event.preventDefault(); addServicioExistente()">
+                      <ion-select-option *ngFor="let dom of clienteSeleccionado?.domicilios" [value]="dom.documentId">
+                        {{ dom.calle }} {{ dom.numero }}, {{ dom.colonia }}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                  <div class="ion-padding-horizontal ion-margin-top ion-text-end">
+                    <ion-button size="small" fill="clear" (click)="toggleDomicilioForm()">
+                      <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+                      Agregar otro domicilio
+                    </ion-button>
+                  </div>
+                </ng-container>
+
+                <ng-container *ngIf="showNewDomicilioForm">
+                  <ion-card class="ion-no-margin ion-margin-bottom"
+                    style="box-shadow: none; border: 1px solid var(--ion-color-medium-shade);">
+                    <ion-card-header class="ion-no-padding ion-padding-horizontal ion-padding-top">
+                      <ion-label color="primary" style="font-size: 0.9em; font-weight: 600;">NUEVO DOMICILIO</ion-label>
+                    </ion-card-header>
+                    <ion-card-content class="ion-no-padding">
+                      <ion-item lines="full">
+                        <ion-icon name="location-outline" slot="start" color="medium"></ion-icon>
+                        <ion-input label="Calle" labelPlacement="stacked" [(ngModel)]="domicilioData.calle"
+                          (keyup.enter)="addServicioExistente()"></ion-input>
+                      </ion-item>
+                      <ion-item lines="full">
+                        <ion-icon name="home-outline" slot="start" color="medium"></ion-icon>
+                        <ion-input label="Número" labelPlacement="stacked" [(ngModel)]="domicilioData.numero"
+                          (keyup.enter)="addServicioExistente()"></ion-input>
+                      </ion-item>
+                      <ion-item lines="full">
+                        <ion-icon name="map-outline" slot="start" color="medium"></ion-icon>
+                        <ion-input label="Colonia" labelPlacement="stacked" [(ngModel)]="domicilioData.colonia"
+                          (keyup.enter)="addServicioExistente()"></ion-input>
+                      </ion-item>
+                      <ion-item lines="full">
+                        <ion-icon name="navigate-outline" slot="start" color="medium"></ion-icon>
+                        <ion-input label="C.P." labelPlacement="stacked" type="tel" [(ngModel)]="domicilioData.cp"
+                          (keyup.enter)="addServicioExistente()"></ion-input>
+                      </ion-item>
+                      <ion-item lines="none">
+                        <ion-textarea label="Referencia" labelPlacement="stacked" rows="2"
+                          [(ngModel)]="domicilioData.referencia"></ion-textarea>
+                      </ion-item>
+                    </ion-card-content>
+                  </ion-card>
+                  <div class="ion-padding-horizontal ion-text-end">
+                    <ion-button size="small" color="medium" fill="clear" (click)="toggleDomicilioForm()">
+                      <ion-icon slot="start" name="arrow-undo-outline"></ion-icon>
+                      Cancelar / Usar existente
+                    </ion-button>
+                  </div>
+                </ng-container>
+              </ion-list>
+            </ion-col>
+
+            <ion-col size="12" size-md="6">
+              <ion-list>
+                <ion-list-header><ion-label>Detalles del Servicio</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="flag-outline" slot="start" color="primary"></ion-icon>
+                  <ion-select label="Estado servicio" labelPlacement="stacked"
+                    [(ngModel)]="servicioData.estado_servicio" disabled="true">
+                    <ion-select-option *ngFor="let estado of estadoServicio"
+                      [value]="estado.documentId">{{estado.tipo}}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="pricetag-outline" slot="start" color="primary"></ion-icon>
+                  <ion-select label="Tipo de Servicio" labelPlacement="stacked" [(ngModel)]="servicioData.tipo_servicio"
+                    (keydown.enter)="$event.preventDefault(); addServicioExistente()">
+                    <ion-select-option *ngFor="let servicio of tipoServicios"
+                      [value]="servicio.documentId">{{servicio.nombre}}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+                  <ion-label position="stacked">Fecha Registrada</ion-label>
+                  <ion-datetime-button datetime="fecha_registro_servicio"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime id="fecha_registro_servicio" presentation="date-time"
+                        [(ngModel)]="servicioData.fecha_registrado" disabled="true"></ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </ion-item>
+              </ion-list>
+            </ion-col>
+          </ion-row>
+
+          <ion-row style="margin-top: 20px; border-top: 1px solid var(--ion-color-step-150); padding-top: 20px;">
+            <ion-col size="12">
+              <h3 style="margin-left: 10px; margin-bottom: 15px; font-weight: 600; color: var(--ion-color-medium);">
+                Servicios de Hoy
+              </h3>
+            </ion-col>
+
+            <ng-container
+              *ngIf="serviciosDelClienteSeleccionado && serviciosDelClienteSeleccionado.length > 0; else noServices">
+              <ion-col size="12" size-md="4" *ngFor="let servicio of serviciosDelClienteSeleccionado">
+
+                <ion-card class="service-card"
+                  style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+
+                  <ion-card-header class="service-card-header">
+                    <div class="client-info">
+                      <div
+                        style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                        <ion-icon class="status-icon"
+                          [name]="servicio.estado_servicio?.tipo === 'Surtido' ? 'checkmark-circle-outline' : (servicio.estado_servicio?.tipo === 'Cancelado' ? 'close-circle-outline' : 'time-outline')"
+                          [color]="servicio.estado_servicio?.tipo === 'Surtido' ? 'success' : (servicio.estado_servicio?.tipo === 'Cancelado' ? 'danger' : (servicio.estado_servicio?.tipo === 'Programado' ? 'warning' : 'primary'))"
+                          style="font-size: 24px;">
+                        </ion-icon>
+
+                        <ion-badge
+                          [color]="servicio.estado_servicio?.tipo === 'Surtido' ? 'success' : (servicio.estado_servicio?.tipo === 'Cancelado' ? 'danger' : (servicio.estado_servicio?.tipo === 'Programado' ? 'warning' : 'primary'))">
+                          {{ servicio.estado_servicio?.tipo }}
+                        </ion-badge>
+                      </div>
+
+                      <ion-card-title style="font-size: 1rem;">{{servicio.cliente.nombres}}</ion-card-title>
+                      <ion-card-subtitle>{{servicio.cliente.telefono}}</ion-card-subtitle>
+                    </div>
+                  </ion-card-header>
+
+                  <ion-card-content>
+
+                    <ion-item lines="none" class="service-detail-item" style="--min-height: 24px;">
+                      <ion-icon name="pricetag-outline" slot="start" color="medium"
+                        style="font-size: 18px; margin-right: 8px;"></ion-icon>
+                      <ion-label style="font-size: 0.9rem;">{{servicio.tipo_servicio?.nombre || 'Servicio'}}</ion-label>
+                    </ion-item>
+
+                    <ion-item lines="none" class="service-detail-item" style="--min-height: 24px;">
+                      <ion-icon name="location-outline" slot="start" color="medium"
+                        style="font-size: 18px; margin-right: 8px;"></ion-icon>
+                      <ion-label class="ion-text-wrap" style="font-size: 0.85rem;">
+                        {{servicio.domicilio.calle}} #{{servicio.domicilio.numero}}
+                      </ion-label>
+                    </ion-item>
+
+                    <ion-item lines="none" class="service-detail-item" style="--min-height: 24px; margin-bottom: 8px;">
+                      <ion-icon name="calendar-outline" slot="start" color="medium"
+                        style="font-size: 18px; margin-right: 8px;"></ion-icon>
+                      <ion-label style="font-size: 0.85rem;">
+                        <span *ngIf="servicio.estado_servicio.tipo === 'Registrado'">Reg: {{ servicio.fecha_registrado |
+                          date:'shortTime' }}</span>
+                        <span *ngIf="servicio.estado_servicio.tipo === 'Programado'">Prog: {{ servicio.fecha_programado
+                          | date:'shortTime' }}</span>
+                        <span *ngIf="servicio.estado_servicio.tipo === 'Asignado'">Asig: {{ servicio.fecha_programado |
+                          date:'shortTime' }}</span>
+                        <span *ngIf="servicio.estado_servicio.tipo === 'Surtido'"
+                          style="color: var(--ion-color-success);">Surtido: {{ servicio.fecha_surtido | date:'shortTime'
+                          }}</span>
+                        <span *ngIf="servicio.estado_servicio.tipo === 'Cancelado'"
+                          style="color: var(--ion-color-danger);">Canc: {{ servicio.fecha_cancelado | date:'shortTime'
+                          }}</span>
+                      </ion-label>
+                    </ion-item>
+
+                    <div *ngIf="servicio.monto || servicio.observacion"
+                      style="margin-top: 5px; padding-top: 5px; border-top: 1px dashed #ccc;">
+                      <ion-item lines="none" class="service-detail-item" *ngIf="servicio.monto"
+                        style="--min-height: 24px;">
+                        <ion-icon name="cash-outline" slot="start" color="success"
+                          style="font-size: 18px; margin-right: 8px;"></ion-icon>
+                        <ion-label style="font-size: 0.85rem;">
+                          <strong style="color: var(--ion-color-success);">${{ servicio.monto | number:'1.2-2'
+                            }}</strong>
+                        </ion-label>
+                      </ion-item>
+                      <ion-item lines="none" class="service-detail-item" *ngIf="servicio.observacion"
+                        style="--min-height: 24px;">
+                        <ion-icon name="chatbox-ellipses-outline" slot="start" color="medium"
+                          style="font-size: 18px; margin-right: 8px;"></ion-icon>
+                        <ion-label class="ion-text-wrap" style="font-size: 0.8rem; color: #666;">
+                          "{{ servicio.observacion }}"
+                        </ion-label>
+                      </ion-item>
+                    </div>
+
+                  </ion-card-content>
+
+                  <div class="card-actions"
+                    style="padding: 10px; border-top: 1px solid #f0f0f0; display: flex; justify-content: flex-end;">
+
+                    <ion-button
+                      *ngIf="servicio.estado_servicio.tipo != 'Cancelado' && servicio.estado_servicio.tipo != 'Surtido'"
+                      fill="clear" size="small" color="danger" (click)="confirmarCancelacion(servicio)"
+                      title="Cancelar">
+                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+
+                    <ion-button *ngIf="servicio.estado_servicio.tipo === 'Registrado'" fill="solid" size="small"
+                      color="primary" (click)="openRouteModal(servicio)">
+                      Asignar
+                      <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+
+                </ion-card>
+              </ion-col>
+            </ng-container>
+
+            <ng-template #noServices>
+              <ion-col size="12">
+                <div class="ion-text-center" style="padding: 20px; color: var(--ion-color-medium);">
+                  <ion-icon name="file-tray-outline" style="font-size: 40px; margin-bottom: 10px;"></ion-icon>
+                  <p>Este cliente no tiene servicios registrados hoy.</p>
+                </div>
+              </ion-col>
+            </ng-template>
+          </ion-row>
+
+        </ion-grid>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal [isOpen]="isRouteModalOpen" (didDismiss)="closeRouteModal()" mode="ios" cssClass="form-modal">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button color="danger" (click)="closeRouteModal()">Cancelar</ion-button>
+          </ion-buttons>
+          <ion-title>Asignar Ruta</ion-title>
+          <ion-buttons slot="end">
+            <ion-button [strong]="true" (click)="asignar()">Asignar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-list>
+                <ion-list-header><ion-label>Datos del Cliente</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="person-circle-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Nombre completo" labelPlacement="stacked" [(ngModel)]="asignarRuta.nombres"
+                    disabled="true"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="call-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Teléfono *" labelPlacement="stacked" type="tel"
+                    [(ngModel)]="asignarRuta.cliente.telefono" disabled="true"></ion-input>
+                </ion-item>
+                <ion-list-header><ion-label>Domicilio</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="flag-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Domicilio" labelPlacement="stacked" type="tel"
+                    [(ngModel)]="asignarRuta.domicilio.calle" disabled="true"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="chatbubble-ellipses-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Referencia" labelPlacement="stacked" type="tel"
+                    [(ngModel)]="asignarRuta.domicilio.referencia" disabled="true"></ion-input>
+                </ion-item>
+              </ion-list>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-list>
+                <ion-list-header><ion-label>Asignar Ruta</ion-label></ion-list-header>
+                <ion-item>
+                  <ion-icon name="cube-outline" slot="start" color="primary"></ion-icon>
+                  <ion-input label="Tipo de Servicio" labelPlacement="stacked"
+                    [value]="asignarRuta.tipo_servicio?.nombre" disabled="true"></ion-input>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="pricetag-outline" slot="start" color="primary"></ion-icon>
+                  <ion-select label="Rutas" labelPlacement="stacked" [(ngModel)]="asignarRuta.ruta_id"
+                    (keydown.enter)="$event.preventDefault(); asignar()">
+                    <ion-select-option *ngFor="let ruta of rutas"
+                      [value]="ruta.documentId">{{ruta.nombre}}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-item>
+                  <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+                  <ion-label position="stacked">Fecha Programada</ion-label>
+                  <ion-datetime-button datetime="fecha_programado"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime id="fecha_programado" presentation="date-time"
+                        [(ngModel)]="asignarRuta.fecha_programado"></ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </ion-item>
+              </ion-list>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

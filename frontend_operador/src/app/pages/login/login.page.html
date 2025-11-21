@@ -1,0 +1,50 @@
+<ion-content [fullscreen]="true">
+  <div class="login-container">
+
+    <div class="login-header">
+      <img src="../../../assets/logo.jpg" alt="Logo empresa" style="border-radius: 100%;">
+      <h1>Bienvenido</h1>
+      <p>Inicia sesión para continuar</p>
+    </div>
+
+    <ion-card class="form-card">
+      <ion-card-content>
+        <ion-list lines="full">
+
+          <ion-item>
+            <ion-icon name="person-circle-outline" slot="start" color="medium"></ion-icon>
+            <ion-input label="Correo Electrónico" labelPlacement="floating" type="email" [(ngModel)]="identifier"
+              required (keyup.enter)="login()">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+            <ion-input label="Contraseña" labelPlacement="floating" type="password" [(ngModel)]="password" required
+              (keyup.enter)="login()">
+            </ion-input>
+          </ion-item>
+        </ion-list>
+
+        <div class="forgot-password-link">
+          <a routerLink="/forgot">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <ion-button (click)="login()" expand="block" class="login-button">
+          Ingresar
+        </ion-button>
+
+        <div class="divider">
+          <span>O</span>
+        </div>
+
+        <ion-button href="http://localhost:1337/api/connect/google" expand="block" fill="outline" class="google-button">
+          <ion-icon slot="start" name="logo-google"></ion-icon>
+          Continuar con Google
+        </ion-button>
+
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+</ion-content>

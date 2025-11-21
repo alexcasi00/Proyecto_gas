@@ -1,0 +1,42 @@
+<ion-content [fullscreen]="true">
+  <div class="reset-container">
+
+    <div class="reset-header">
+
+      <ion-icon name="shield-checkmark-outline" color="primary" class="header-icon"></ion-icon>
+      <h1>Restablecer Contraseña</h1>
+      <p>Has llegado aquí desde un enlace seguro. Por favor, ingresa tu nueva contraseña a continuación.</p>
+    </div>
+
+    <ion-card class="form-card">
+      <ion-card-content>
+
+        <ion-item class="input-item" lines="none">
+          <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          <ion-input label="Nueva Contraseña" labelPlacement="floating" type="password" [(ngModel)]="password" required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item class="input-item" lines="none">
+          <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          <ion-input label="Confirmar Nueva Contraseña" labelPlacement="floating" type="password"
+            [(ngModel)]="passwordConfirmation" required>
+          </ion-input>
+        </ion-item>
+
+        <ion-button (click)="resetPassword()" expand="block" class="reset-button">
+          <ion-icon name="save-outline" slot="start"></ion-icon>
+          Actualizar Contraseña
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="back-link">
+      <a routerLink="/login">
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        Volver al inicio de sesión
+      </a>
+    </div>
+
+  </div>
+</ion-content>

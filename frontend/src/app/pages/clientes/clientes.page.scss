@@ -1,0 +1,88 @@
+ion-content {
+    --background: #1a1b20;
+}
+
+.client-card {
+    --background: #2a2b30;
+    border-radius: 12px;
+    box-shadow: none;
+    border: 1px solid #3a3b40;
+    height: 100%;
+}
+
+.client-card ion-card-header {
+    padding-bottom: 8px;
+}
+
+.client-card ion-item {
+    --background: transparent;
+    --padding-start: 0;
+}
+
+.client-card ion-avatar {
+    background-color: #321fdb;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    span {
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 1.2em;
+    }
+
+    &.avatar-inactive {
+        background-color: #6c757d;
+    }
+}
+
+.client-card ion-label h2 {
+    font-weight: 600;
+    font-size: 1.1em;
+    color: #ffffff;
+}
+
+.client-card ion-label p {
+    font-size: 0.9em;
+    color: #a4a5a7;
+}
+
+.client-card ion-buttons ion-button {
+    --color: #a4a5a7;
+}
+
+.client-card ion-chip {
+    font-size: 0.75em;
+    height: 24px;
+    --color: #ffffff;
+}
+
+.status-active {
+    --background: #2eb85c;
+}
+
+.status-inactive {
+    --background: #6c757d;
+}
+
+.info-item {
+    font-size: 0.9em;
+    --min-height: 32px;
+
+    ion-label {
+        color: #a4a5a7;
+    }
+}
+
+.add:hover {
+    --background: #08a117;
+    font-weight: bold;
+}
+
+.close:hover {
+    --background: #a10b08;
+    font-weight: bold;
+}
+

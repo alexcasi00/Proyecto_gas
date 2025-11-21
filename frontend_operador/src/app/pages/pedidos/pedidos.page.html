@@ -1,0 +1,205 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Mis Pedidos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+      <ion-avatar class="ion-margin-start ion-margin-end profile-avatar">
+        {{ userInitials }}
+      </ion-avatar>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar class="custom-grid-toolbar">
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        <ion-col size="4">
+          <ion-button expand="block" [color]="segmentoActual === 'Asignado' ? 'primary' : 'medium'"
+            [fill]="segmentoActual === 'Asignado' ? 'solid' : 'outline'" class="filter-btn"
+            (click)="segmentoActual = 'Asignado'; segmentChanged()">
+            Asignados
+            <ion-badge *ngIf="conteo.asignado > 0" color="light" class="btn-badge">{{conteo.asignado}}</ion-badge>
+          </ion-button>
+        </ion-col>
+
+        <ion-col size="4">
+          <ion-button expand="block" [color]="segmentoActual === 'Surtido' ? 'success' : 'medium'"
+            [fill]="segmentoActual === 'Surtido' ? 'solid' : 'outline'" class="filter-btn"
+            (click)="segmentoActual = 'Surtido'; segmentChanged()">
+            Surtidos
+            <ion-badge *ngIf="conteo.surtido > 0" color="light" class="btn-badge">{{conteo.surtido}}</ion-badge>
+          </ion-button>
+        </ion-col>
+
+        <ion-col size="4">
+          <ion-button expand="block" [color]="segmentoActual === 'Cancelado' ? 'medium' : 'medium'"
+            [fill]="segmentoActual === 'Cancelado' ? 'solid' : 'outline'" class="filter-btn"
+            (click)="segmentoActual = 'Cancelado'; segmentChanged()">
+            Cancelados
+            <ion-badge *ngIf="conteo.cancelado > 0" color="light" class="btn-badge">{{conteo.cancelado}}</ion-badge>
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content querying-spinner="crescent" refreshing-spinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="isLoading" class="ion-text-center ion-padding-top">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p style="color: #a4a5a7;">Cargando...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <div *ngIf="pedidosFiltrados.length === 0" class="empty-state">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <p>No hay pedidos en {{segmentoActual}}</p>
+    </div>
+
+    <ion-grid fixed>
+      <ion-row>
+        <ion-col size="12" size-md="6" size-lg="4" *ngFor="let p of pedidosFiltrados">
+          <ion-card class="service-card animate__animated animate__fadeIn">
+
+            <ion-card-header class="service-card-header">
+              <div class="header-top">
+                <ion-card-title>{{ p.cliente?.nombres }} {{ p.cliente?.apellidos }}</ion-card-title>
+                <div class="status-badge" [ngClass]="p.estado_servicio?.tipo">{{ p.estado_servicio?.tipo }}</div>
+              </div>
+
+              <div class="header-bottom">
+                <a [href]="'tel:' + p.cliente?.telefono" class="phone-chip">
+                  <ion-icon name="call"></ion-icon>
+                  <span>{{ p.cliente?.telefono || 'Sin teléfono' }}</span>
+                </a>
+              </div>
+            </ion-card-header>
+
+            <ion-card-content>
+              <ion-item lines="none" class="service-detail-item">
+                <ion-icon name="cube-outline" slot="start"></ion-icon>
+                <ion-label class="detail-label">{{ p.tipo_servicio?.nombre || 'Servicio General' }}</ion-label>
+              </ion-item>
+
+              <ion-item lines="none" class="service-detail-item">
+                <ion-icon name="location-outline" slot="start"></ion-icon>
+                <ion-label class="ion-text-wrap address-text">
+                  {{ p.domicilio?.calle }} #{{ p.domicilio?.numero }},<br>
+                  <span style="color: #a4a5a7; font-size: 0.9em;">{{ p.domicilio?.colonia }}</span>
+                </ion-label>
+              </ion-item>
+
+              <ion-item lines="none" class="service-detail-item">
+                <ion-icon name="time-outline" slot="start"></ion-icon>
+                <ion-label class="detail-label">
+                  <span *ngIf="segmentoActual === 'Asignado'">Prog: <strong>{{ p.fecha_programado | date:'shortTime'
+                      }}</strong></span>
+                  <span *ngIf="segmentoActual === 'Surtido'">Surtido: <strong>{{ p.fecha_surtido | date:'short'
+                      }}</strong></span>
+                  <span *ngIf="segmentoActual === 'Cancelado'">Cancelado: <strong>{{ p.fecha_cancelado | date:'short'
+                      }}</strong></span>
+                </ion-label>
+              </ion-item>
+
+              <div *ngIf="segmentoActual === 'Surtido'"
+                style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e0e0e0;">
+
+                <ion-item lines="none" class="service-detail-item" *ngIf="p.monto">
+                  <ion-icon name="cash-outline" slot="start" color="success"></ion-icon>
+                  <ion-label>
+                    Monto: <strong style="color: var(--ion-color-success);">${{ p.monto | number:'1.2-2' }}</strong>
+                  </ion-label>
+                </ion-item>
+
+                <ion-item lines="none" class="service-detail-item" *ngIf="p.observacion">
+                  <ion-icon name="chatbox-ellipses-outline" slot="start" color="medium"></ion-icon>
+                  <ion-label class="ion-text-wrap" style="font-size: 0.9em; color: #666;">
+                    "{{ p.observacion }}"
+                  </ion-label>
+                </ion-item>
+              </div>
+
+            </ion-card-content>
+
+            <div class="card-actions">
+              <ion-button fill="clear" size="small" class="action-btn secondary" (click)="verDetalle(p)">
+                <ion-icon slot="start" name="map-outline"></ion-icon> Ver Mapa
+              </ion-button>
+
+              <ion-button *ngIf="segmentoActual !== 'Surtido' && segmentoActual !== 'Cancelado'" fill="solid"
+                size="small" class="action-btn primary" (click)="gestionarPedido(p)">
+                Gestionar <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+              </ion-button>
+
+              <ion-button *ngIf="segmentoActual === 'Surtido' || segmentoActual === 'Cancelado'" fill="clear"
+                size="small" class="action-btn disabled" disabled="true">
+                <ion-icon slot="start" name="checkmark-done-outline"></ion-icon> Finalizado
+              </ion-button>
+            </div>
+
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <ion-modal [isOpen]="isGestionModalOpen" (didDismiss)="closeGestionModal()" mode="ios" [initialBreakpoint]="0.75"
+    [breakpoints]="[0, 0.75, 1]">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Finalizar Servicio</ion-title>
+          <ion-buttons slot="end">
+            <ion-button color="light" (click)="closeGestionModal()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="ion-text-center ion-margin-bottom">
+          <h2 style="color: white; margin-top: 0;">{{ pedidoSeleccionado?.cliente?.nombres }}</h2>
+          <p style="color: #a4a5a7;">Ingresa los datos del cierre</p>
+        </div>
+
+        <ion-list lines="none" style="background: transparent;">
+
+          <ion-item class="rounded-input-item">
+            <ion-icon name="chatbubble-ellipses-outline" slot="start" color="warning"></ion-icon>
+            <ion-textarea label="Observación" labelPlacement="stacked" placeholder="Comentarios del servicio..."
+              [(ngModel)]="gestionData.observacion" rows="2"></ion-textarea>
+          </ion-item>
+
+          <ion-item class="rounded-input-item">
+            <ion-icon name="receipt-outline" slot="start" color="primary"></ion-icon>
+            <ion-input label="Folio Ticket / Nota" labelPlacement="stacked" placeholder="Ej. A-10293"
+              [(ngModel)]="gestionData.nota"></ion-input>
+          </ion-item>
+
+          <ion-item class="rounded-input-item">
+            <ion-icon name="cash-outline" slot="start" color="success"></ion-icon>
+            <ion-input label="Monto Cobrado" labelPlacement="stacked" type="number" placeholder="$ 0.00"
+              [(ngModel)]="gestionData.monto"></ion-input>
+          </ion-item>
+
+        </ion-list>
+
+        <div class="ion-padding-top ion-margin-top">
+          <ion-button expand="block" color="success" size="large" (click)="confirmarGestion()" shape="round">
+            Finalizar y Surtir <ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMoreData($event)" [disabled]="infiniteScrollDisabled">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Cargando más pedidos...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

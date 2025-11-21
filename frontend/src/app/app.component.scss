@@ -1,0 +1,48 @@
+// --- Estilos para el menú ---
+ion-menu {
+  --width: 250px;
+  --background: transparent;
+
+}
+
+ion-menu::part(container) {
+  background: #1e1e1e;
+  border-radius: 0 16px 16px 0;
+  box-shadow: 4px 0px 15px rgba(0, 0, 0, 0.2);
+}
+
+// --- Estilos para Header del menú ---
+ion-menu ion-toolbar {
+  --background: #212529;
+}
+
+// --- Estilos para el contenido y los items del menú ---
+ion-menu ion-content {
+  --background: transparent;
+}
+
+ion-menu ion-item {
+  --background: #2a2b30;
+  --color: #a4a5a7;
+  margin: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer; // Muestra una manita al pasar el mouse
+  transition: all 0.2s ease-in-out; // Agrega una transición suave
+
+  ion-icon {
+    color: #a4a5a7;
+    transition: color 0.2s ease-in-out;
+  }
+}
+
+// Aplica el estilo azul al elemento seleccionado
+ion-menu ion-item.selected,
+ion-menu ion-item:hover {
+  --background: #321fdb;
+  --color: #ffffff;
+  font-weight: bold;
+
+  ion-icon {
+    color: #ffffff;
+  }
+}

@@ -1,0 +1,262 @@
+.search-bar {
+    --background: #2a2b30;
+    --padding-start: 16px;
+    --padding-end: 8px;
+    border-radius: 12px;
+    margin: 16px;
+
+    ion-input {
+        --color: #ffffff;
+    }
+}
+
+
+.kanban-board-container {
+    width: 100%;
+}
+
+.kanban-board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+    justify-content: center;
+}
+
+.kanban-column {
+    min-width: 300px;
+    width: 300px;
+    background-color: #2a2b30;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #3a3b40;
+}
+
+.kanban-column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid #3a3b40;
+
+    h3 {
+        margin: 0;
+        font-size: 1em;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    span {
+        background-color: #4f545c;
+        color: #f0f0f0;
+        border-radius: 20px;
+        padding: 2px 8px;
+        font-size: 0.8em;
+        font-weight: 500;
+    }
+}
+
+.kanban-column-content {
+    padding: 8px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+
+.service-card {
+    margin-bottom: 12px;
+    --background: #2a2b30;
+    border: 1px solid #3a3b40;
+    box-shadow: none;
+}
+
+.service-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+
+    .client-info {
+        flex: 1;
+    }
+
+    ion-card-title {
+        font-size: 1em;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    ion-card-subtitle {
+        font-size: 0.85em;
+        color: #a4a5a7;
+    }
+
+    ion-button {
+        --padding-start: 5px;
+        --padding-end: 4px;
+        height: 30px;
+        width: 30px;
+        --color: #a4a5a7;
+    }
+}
+
+.asignar {
+    padding-left: 45%;
+    color: #a4a5a7;
+}
+
+.service-card ion-card-content {
+    padding-top: 0;
+    padding-bottom: 8px !important;
+}
+
+.service-detail-item {
+    --background: transparent;
+    --padding-start: 0;
+    --min-height: 28px;
+    font-size: 0.9em;
+
+    ion-icon {
+        font-size: 1.1em;
+        margin-right: 8px;
+    }
+
+    ion-label {
+        color: #c0c0c0;
+    }
+}
+
+
+.empty-column {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100px;
+    border: 2px dashed #4f545c;
+    border-radius: 8px;
+    margin: 8px;
+
+    p {
+        color: #8a8a8a;
+        font-size: 0.9em;
+    }
+}
+
+.client-card {
+    --background: #2a2b30;
+    border-radius: 12px;
+    box-shadow: none;
+    border: 1px solid #3a3b40;
+
+    ion-card-header ion-item,
+    ion-card-content ion-item {
+        --background: transparent;
+    }
+
+    ion-avatar {
+        background-color: var(--ion-color-primary);
+
+        span {
+            color: #ffffff;
+            font-weight: bold;
+        }
+    }
+
+    ion-label h2,
+    ion-label p {
+        color: #ffffff;
+    }
+
+    ion-card-content ion-item {
+        color: #c0c0c0;
+    }
+}
+
+ion-content {
+    --background: #1a1b20;
+}
+
+.stat-card {
+    --background: #2a2b30;
+    border-radius: 8px;
+    box-shadow: none;
+    padding: 8px;
+    color: #ffffff;
+    height: 100%;
+
+    ion-card-title {
+        font-size: 2em;
+        font-weight: bold;
+    }
+
+    ion-card-subtitle {
+        color: #a4a5a7;
+        font-size: 0.9em;
+    }
+
+    .stat-change {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        &.positive {
+            color: #2eb85c;
+        }
+
+        &.negative {
+            color: #e55353;
+        }
+    }
+}
+
+.card-purple {
+    border-left: 5px solid #6f42c1;
+}
+
+.card-blue {
+    border-left: 5px solid #321fdb;
+}
+
+.card-yellow {
+    border-left: 5px solid #f9b115;
+}
+
+.card-red {
+    border-left: 5px solid #e55353;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    margin-top: auto;
+
+    .action-btn {
+        margin: 0;
+        font-weight: 600;
+        --border-radius: 8px;
+
+        &.delete {
+            --color: var(--ion-color-medium);
+
+            &:hover {
+                --color: var(--ion-color-danger);
+                background: rgba(var(--ion-color-danger-rgb), 0.1);
+                border-radius: 8px;
+            }
+        }
+
+        &.assign {
+            --box-shadow: 0 2px 6px rgba(var(--ion-color-primary-rgb), 0.3);
+            font-size: 0.85rem;
+            height: 32px;
+
+            ion-icon {
+                font-size: 1.1em;
+            }
+        }
+    }
+}

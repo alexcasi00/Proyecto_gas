@@ -1,0 +1,178 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Historial de Pedidos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+
+      <ion-avatar class="ion-margin-start ion-margin-end profile-avatar">
+        {{ userInitials }}
+      </ion-avatar>
+
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding-top">
+
+  <ion-accordion-group expand="inset" value="filtros">
+    <ion-accordion value="filtros">
+      <ion-item slot="header" color="light">
+        <ion-icon name="filter-outline" slot="start"></ion-icon>
+        <ion-label>Filtros de Búsqueda</ion-label>
+      </ion-item>
+      <div class="ion-padding" slot="content">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6">
+              <ion-label position="stacked" color="medium" class="filter-label">Desde:</ion-label>
+              <ion-datetime-button datetime="fechaInicio"></ion-datetime-button>
+              <ion-modal [keepContentsMounted]="true">
+                <ng-template>
+                  <ion-datetime id="fechaInicio" presentation="date" [(ngModel)]="fechaInicio"></ion-datetime>
+                </ng-template>
+              </ion-modal>
+            </ion-col>
+            <ion-col size="6">
+              <ion-label position="stacked" color="medium" class="filter-label">Hasta:</ion-label>
+              <ion-datetime-button datetime="fechaFin"></ion-datetime-button>
+              <ion-modal [keepContentsMounted]="true">
+                <ng-template>
+                  <ion-datetime id="fechaFin" presentation="date" [(ngModel)]="fechaFin"></ion-datetime>
+                </ng-template>
+              </ion-modal>
+            </ion-col>
+
+            <ion-col size="6">
+              <ion-label color="medium" class="filter-label">Ruta:</ion-label>
+              <ion-item lines="none" class="filter-item">
+                <ion-select interface="popover" [(ngModel)]="rutaSeleccionada" placeholder="Ruta">
+                  <ion-select-option value="todas">Todas</ion-select-option>
+                  <ion-select-option *ngFor="let r of rutas" [value]="r.documentId">
+                    {{ r.nombre }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+
+            <ion-col size="6">
+              <ion-label color="medium" class="filter-label">Estado:</ion-label>
+              <ion-item lines="none" class="filter-item">
+                <ion-select interface="popover" [(ngModel)]="estadoSeleccionado" placeholder="Estado">
+                  <ion-select-option value="todos">Todos</ion-select-option>
+                  <ion-select-option *ngFor="let est of estados" [value]="est.documentId">
+                    {{ est.tipo }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+
+            <ion-col size="12" class="ion-margin-top">
+              <ion-button expand="block" (click)="buscarPedidos()" [disabled]="isLoading">
+                <ion-icon name="search-outline" slot="start"></ion-icon>
+                {{ isLoading ? 'Buscando...' : 'Buscar Pedidos' }}
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+    </ion-accordion>
+  </ion-accordion-group>
+
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando historial...</p>
+  </div>
+
+  <div *ngIf="!isLoading && pedidos.length === 0" class="ion-text-center ion-padding">
+    <ion-icon name="file-tray-outline" style="font-size: 40px; color: var(--ion-color-medium);"></ion-icon>
+    <p>No se encontraron pedidos con estos filtros.</p>
+  </div>
+
+  <ion-grid *ngIf="!isLoading && pedidos.length > 0">
+    <ion-row>
+      <ion-col size="12" size-sm="6" size-md="4" size-lg="3" *ngFor="let p of pedidos">
+        <ion-card class="history-card ion-margin-bottom">
+          <ion-card-header class="ion-padding-bottom">
+            <ion-item lines="none" class="ion-no-padding">
+
+              <ion-icon class="status-icon"
+                [name]="p.estado_servicio?.tipo === 'Surtido' ? 'checkmark-circle-outline' : (p.estado_servicio?.tipo === 'Cancelado' ? 'close-circle-outline' : 'time-outline')"
+                [color]="getColorEstado(p.estado_servicio?.tipo)" slot="start">
+              </ion-icon>
+
+              <ion-label>
+                <ion-card-title>{{p.cliente?.nombres}} {{p.cliente?.apellidos}}</ion-card-title>
+                <ion-card-subtitle>{{p.tipo_servicio?.nombre || 'Servicio'}}</ion-card-subtitle>
+              </ion-label>
+
+              <ion-chip [color]="getColorEstado(p.estado_servicio?.tipo)">
+                <ion-label>{{p.estado_servicio?.tipo}}</ion-label>
+              </ion-chip>
+            </ion-item>
+          </ion-card-header>
+
+          <ion-card-content class="ion-padding-top">
+            <ion-list lines="none">
+              <ion-item class="detail-item">
+                <ion-icon name="home-outline" slot="start" color="medium"></ion-icon>
+                <ion-label class="ion-text-wrap">
+                  <p>{{p.domicilio?.colonia}}, #{{p.domicilio?.numero}}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="p.ruta?.nombre">
+                <ion-icon name="car-sport-outline" slot="start" color="medium"></ion-icon>
+                <ion-label>Ruta: {{p.ruta?.nombre}}</ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="p.monto">
+                <ion-icon name="cash-outline" slot="start" color="success"></ion-icon>
+                <ion-label>
+                  <h3 class="amount-text">${{p.monto}}</h3>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item note-item" *ngIf="p.nota">
+                <ion-icon name="clipboard-outline" slot="start" color="medium"></ion-icon>
+                <ion-label class="ion-text-wrap">
+                  <p><strong>Nota:</strong> {{p.nota}}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="p.fecha_programado">
+                <ion-icon name="calendar-outline" slot="start" color="warning"></ion-icon>
+                <ion-label>
+                  <p class="date-text">Programado: {{p.fecha_programado | date:'short'}}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="p.fecha_surtido">
+                <ion-icon name="time-outline" slot="start" color="success"></ion-icon>
+                <ion-label>
+                  <p class="text-surtido">Surtido: {{p.fecha_surtido | date:'short'}}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-item class="detail-item" *ngIf="p.fecha_cancelado">
+                <ion-icon name="time-outline" slot="start" color="danger"></ion-icon>
+                <ion-label>
+                  <p class="text-cancelado">Cancelado: {{p.fecha_cancelado | date:'short'}}</p>
+                </ion-label>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMoreData($event)" [disabled]="infiniteScrollDisabled">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Cargando más...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+</ion-content>

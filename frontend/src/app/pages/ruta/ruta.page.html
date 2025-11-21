@@ -1,0 +1,132 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Gestión de Rutas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+
+      <ion-avatar class="ion-margin-start ion-margin-end profile-avatar">
+        {{ userInitials }}
+      </ion-avatar>
+
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <div class="ion-padding">
+
+    <div *ngIf="isLoading" class="ion-text-center ion-padding">
+      <ion-spinner name="dots"></ion-spinner>
+      <p>Cargando rutas disponibles...</p>
+    </div>
+
+    <ion-list lines="full" *ngIf="!isLoading && rutas.length > 0">
+      <ion-list-header>
+        <ion-label>Rutas Activas ({{rutas.length}})</ion-label>
+      </ion-list-header>
+
+      <ion-item *ngFor="let ruta of rutas" class="ruta-item">
+
+        <ion-icon name="map-outline" slot="start" [color]="ruta.estado ? 'success' : 'danger'"
+          style="font-size: 20px;"></ion-icon>
+
+        <ion-label>
+          <h3>{{ ruta.nombre }}</h3>
+
+          <p class="ion-text-wrap" *ngIf="ruta.personal">
+            <ion-text color="dark">Asignado:</ion-text> {{ ruta.personal.nombres }} {{ ruta.personal.apellidos }}
+          </p>
+          <p *ngIf="!ruta.personal" color="medium">
+            <ion-text color="warning">Sin personal asignado</ion-text>
+          </p>
+        </ion-label>
+
+        <ion-chip [color]="ruta.estado ? 'success' : 'danger'" slot="end">
+          <ion-label>{{ ruta.estado ? 'Activa' : 'Inactiva' }}</ion-label>
+        </ion-chip>
+
+        <ion-button slot="end" fill="clear" color="primary" *ngIf="!ruta.personal" (click)="openModal(ruta)"
+          title="Asignar Personal">
+          <ion-icon slot="icon-only" name="person-add-outline"></ion-icon>
+        </ion-button>
+
+        <ion-button slot="end" fill="clear" color="warning" *ngIf="ruta.personal" (click)="alertDesasignar(ruta)"
+          title="Desasignar Personal">
+          <ion-icon slot="icon-only" name="person-remove-outline"></ion-icon>
+        </ion-button>
+
+        <ion-button slot="end" fill="clear" color="danger" (click)="confirmDelete(ruta)" title="Eliminar Ruta">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+
+      </ion-item>
+    </ion-list>
+
+    <div *ngIf="!isLoading && rutas.length === 0" class="ion-text-center ion-padding">
+      <ion-icon name="alert-circle-outline" style="font-size: 30px;" color="medium"></ion-icon>
+      <p>No hay rutas registradas. Presiona (+) para agregar una.</p>
+    </div>
+
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="openModal(null)">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <ion-modal [isOpen]="isModalOpen" (didDismiss)="closeModal()" mode="ios">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button color="danger" (click)="closeModal()">Cancelar</ion-button>
+          </ion-buttons>
+          <ion-title>{{ isEditMode ? 'Editar / Asignar' : 'Nueva Ruta' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="saveRuta()" [strong]="true">
+              {{ isEditMode ? 'Actualizar' : 'Guardar' }}
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-list>
+          <ion-item>
+            <ion-icon name="pencil-outline" slot="start" color="primary"></ion-icon>
+            <ion-input label="Nombre de la Ruta" labelPlacement="stacked" [(ngModel)]="rutaData.nombre"
+              placeholder="Ej. Ruta Norte" required></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-icon name="toggle-outline" slot="start" color="medium"></ion-icon>
+            <ion-label>Estado (Activa/Inactiva)</ion-label>
+            <ion-toggle slot="end" [(ngModel)]="rutaData.estado" color="primary"></ion-toggle>
+          </ion-item>
+
+          <ion-item>
+            <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
+            <ion-label>Personal Asignado</ion-label>
+            <ion-select [(ngModel)]="rutaData.personal" placeholder="Seleccionar personal">
+
+              <ion-select-option [value]="null">Sin Asignar</ion-select-option>
+
+              <ion-select-option *ngFor="let p of personal" [value]="p.documentId">
+                <ion-label>{{ p.nombres }} {{ p.apellidos }}</ion-label>
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+        </ion-list>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>
